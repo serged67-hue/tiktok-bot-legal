@@ -1,0 +1,5 @@
+.env
+cert.pem
+key.pem
+.DS_Store
+__pycache__/

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TheVaultDJ — TikTok Upload</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #333;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #fe2c55, #25f4ee);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+        .logo h1 { font-size: 22px; font-weight: 700; }
+        .logo h1 span { color: #fe2c55; }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: #333; }
+        .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .login-card {
+            background: #1a1a2e; border-radius: 16px;
+            padding: 60px 40px; text-align: center;
+        }
+        .login-card h2 { font-size: 28px; margin-bottom: 12px; }
+        .login-card p { color: #888; margin-bottom: 30px; }
+        .btn-tiktok {
+            background: #fe2c55; color: #fff; border: none;
+            padding: 14px 32px; border-radius: 8px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            text-decoration: none; display: inline-block;
+            transition: transform 0.2s;
+        }
+        .btn-tiktok:hover { transform: scale(1.05); }
+        .upload-card {
+            background: #1a1a2e; border-radius: 16px;
+            padding: 30px; margin-bottom: 20px;
+        }
+        .upload-card h2 { font-size: 20px; margin-bottom: 20px; }
+        .drop-zone {
+            border: 2px dashed #333; border-radius: 12px;
+            padding: 40px; text-align: center; cursor: pointer;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #fe2c55;
+            background: rgba(254, 44, 85, 0.05);
+        }
+        .drop-zone .icon { font-size: 48px; margin-bottom: 12px; }
+        .drop-zone p { color: #888; }
+        .drop-zone .filename { color: #25f4ee; font-weight: 600; font-size: 16px; }
+        .form-group { margin-top: 20px; }
+        .form-group label { display: block; color: #aaa; margin-bottom: 8px; font-size: 14px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 12px; background: #0d0d1a;
+            border: 1px solid #333; border-radius: 8px;
+            color: #fff; font-size: 14px;
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .privacy-select { display: flex; gap: 10px; margin-top: 8px; }
+        .privacy-option {
+            flex: 1; padding: 10px; background: #0d0d1a;
+            border: 1px solid #333; border-radius: 8px;
+            text-align: center; cursor: pointer; font-size: 13px;
+            transition: all 0.2s;
+        }
+        .privacy-option.selected { border-color: #fe2c55; background: rgba(254, 44, 85, 0.1); }
+        .btn-upload {
+            width: 100%; margin-top: 24px; padding: 14px;
+            background: linear-gradient(135deg, #fe2c55, #ff6b81);
+            border: none; border-radius: 8px; color: #fff;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-upload:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-upload:hover:not(:disabled) { opacity: 0.9; }
+        .status-card {
+            background: #1a1a2e; border-radius: 16px;
+            padding: 30px; display: none;
+        }
+        .status-card.visible { display: block; }
+        .status-bar { height: 6px; background: #333; border-radius: 3px; margin: 16px 0; overflow: hidden; }
+        .status-bar .fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+        .fill.uploading { background: #25f4ee; animation: pulse 1.5s infinite; width: 60%; }
+        .fill.processing { background: #ffa500; animation: pulse 1.5s infinite; width: 80%; }
+        .fill.success { background: #4caf50; width: 100%; }
+        .fill.error { background: #fe2c55; width: 100%; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .status-text { color: #aaa; font-size: 14px; }
+        .status-text.success { color: #4caf50; }
+        .status-text.error { color: #fe2c55; }
+        .btn-logout { color: #888; text-decoration: none; font-size: 14px; }
+        .btn-logout:hover { color: #fff; }
+        .api-badge {
+            display: inline-block; background: rgba(37, 244, 238, 0.1);
+            color: #25f4ee; padding: 4px 10px; border-radius: 4px;
+            font-size: 12px; font-family: monospace; margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">🎵</div>
+            <h1>The<span>Vault</span>DJ</h1>
+        </div>
+        {% if user %}
+        <div class="user-info">
+            {% if user.avatar_url %}
+            <img class="avatar" src="{{ user.avatar_url }}" alt="avatar">
+            {% endif %}
+            <span>{{ user.display_name }}</span>
+            <a href="/logout" class="btn-logout">Logout</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="container">
+        {% if not user %}
+        <div class="login-card">
+            <h2>Connect to TikTok</h2>
+            <p>Authenticate with your TikTok account to upload music videos via the Content Posting API.</p>
+            <a href="/login" class="btn-tiktok">Login with TikTok</a>
+            <br>
+            <span class="api-badge">Content Posting API v2 &middot; video.publish scope</span>
+        </div>
+        {% else %}
+        <div class="upload-card">
+            <h2>Upload to TikTok</h2>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="drop-zone" id="dropZone">
+                    <div class="icon">🎬</div>
+                    <p>Drop your video here or click to browse</p>
+                    <p style="font-size: 12px; color: #555; margin-top: 8px;">MP4, MOV — max 50MB</p>
+                    <input type="file" name="video" id="videoInput" accept="video/mp4,video/quicktime" hidden>
+                </div>
+                <div class="form-group">
+                    <label>Title / Description</label>
+                    <textarea name="title" id="titleInput" placeholder="🎵 Artist - Track Name | Your hook here @thevaultdj #fyp #music"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Privacy</label>
+                    <div class="privacy-select">
+                        <div class="privacy-option selected" data-value="SELF_ONLY" onclick="selectPrivacy(this)">🔒 Private</div>
+                        <div class="privacy-option" data-value="FOLLOWER_OF_CREATOR" onclick="selectPrivacy(this)">👥 Followers</div>
+                        <div class="privacy-option" data-value="MUTUAL_FOLLOW_FRIENDS" onclick="selectPrivacy(this)">🤝 Friends</div>
+                        <div class="privacy-option" data-value="PUBLIC_TO_EVERYONE" onclick="selectPrivacy(this)">🌍 Public</div>
+                    </div>
+                    <input type="hidden" name="privacy" id="privacyInput" value="SELF_ONLY">
+                </div>
+                <button type="submit" class="btn-upload" id="uploadBtn" disabled>Upload to TikTok</button>
+            </form>
+            <span class="api-badge">POST /v2/post/publish/video/init/ &middot; FILE_UPLOAD</span>
+        </div>
+        <div class="status-card" id="statusCard">
+            <h2 id="statusTitle">Uploading...</h2>
+            <div class="status-bar"><div class="fill uploading" id="statusFill"></div></div>
+            <p class="status-text" id="statusText">Initializing upload...</p>
+            <span class="api-badge" id="statusBadge">POST /v2/post/publish/video/init/</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const videoInput = document.getElementById('videoInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        if (dropZone) {
+            dropZone.addEventListener('click', () => videoInput.click());
+            dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                videoInput.files = e.dataTransfer.files;
+                showFile(e.dataTransfer.files[0]);
+            });
+            videoInput.addEventListener('change', () => {
+                if (videoInput.files[0]) showFile(videoInput.files[0]);
+            });
+        }
+
+        function showFile(file) {
+            const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+            const icon = dropZone.querySelector('.icon');
+            const texts = dropZone.querySelectorAll('p');
+            if (icon) icon.textContent = '\u2705';
+            if (texts[0]) { texts[0].textContent = file.name; texts[0].className = 'filename'; }
+            if (texts[1]) texts[1].textContent = sizeMB + ' MB';
+            uploadBtn.disabled = false;
+        }
+
+        function selectPrivacy(el) {
+            document.querySelectorAll('.privacy-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('privacyInput').value = el.dataset.value;
+        }
+
+        const form = document.getElementById('uploadForm');
+        if (form) {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const statusCard = document.getElementById('statusCard');
+                const statusFill = document.getElementById('statusFill');
+                const statusTitle = document.getElementById('statusTitle');
+                const statusText = document.getElementById('statusText');
+                const statusBadge = document.getElementById('statusBadge');
+
+                statusCard.classList.add('visible');
+                uploadBtn.disabled = true;
+                statusTitle.textContent = 'Uploading...';
+                statusText.textContent = 'Sending video to TikTok API...';
+                statusFill.className = 'fill uploading';
+                statusBadge.textContent = 'POST /v2/post/publish/video/init/ \u2192 PUT upload_url';
+
+                const formData = new FormData(form);
+                try {
+                    const resp = await fetch('/upload', { method: 'POST', body: formData });
+                    const data = await resp.json();
+                    if (data.success) {
+                        statusTitle.textContent = 'Processing...';
+                        statusText.textContent = 'TikTok is processing your video...';
+                        statusFill.className = 'fill processing';
+                        statusBadge.textContent = 'POST /v2/post/publish/status/fetch/';
+                        pollStatus(data.publish_id);
+                    } else {
+                        statusTitle.textContent = 'Error';
+                        statusText.textContent = data.error || 'Upload failed';
+                        statusText.className = 'status-text error';
+                        statusFill.className = 'fill error';
+                    }
+                } catch (err) {
+                    statusTitle.textContent = 'Error';
+                    statusText.textContent = err.message;
+                    statusText.className = 'status-text error';
+                    statusFill.className = 'fill error';
+                }
+            });
+        }
+
+        async function pollStatus(publishId) {
+            const statusFill = document.getElementById('statusFill');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusText = document.getElementById('statusText');
+            for (let i = 0; i < 30; i++) {
+                await new Promise(r => setTimeout(r, 3000));
+                try {
+                    const resp = await fetch('/status?publish_id=' + encodeURIComponent(publishId));
+                    const data = await resp.json();
+                    const st = data && data.data && data.data.status;
+                    if (st === 'PUBLISH_COMPLETE') {
+                        statusTitle.textContent = 'Published!';
+                        statusText.textContent = 'Your video is now live on TikTok!';
+                        statusText.className = 'status-text success';
+                        statusFill.className = 'fill success';
+                        return;
+                    } else if (st === 'FAILED') {
+                        statusTitle.textContent = 'Failed';
+                        statusText.textContent = (data.data && data.data.fail_reason) || 'Processing failed';
+                        statusText.className = 'status-text error';
+                        statusFill.className = 'fill error';
+                        return;
+                    }
+                    statusText.textContent = 'Processing... (' + (st || 'pending') + ')';
+                } catch (err) { /* continue */ }
+            }
+            statusText.textContent = 'Processing is taking longer than expected. Check TikTok Studio.';
+        }
+    </script>
+</body>
+</html>
